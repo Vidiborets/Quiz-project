@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Quiz App
 
-## Getting Started
+Невеликий тестовий проєкт на **Next.js**, який реалізує міні-квіз із кількох кроків із збереженням стану користувача в браузері.
 
-First, run the development server:
+## Опис функціоналу
+
+Застосунок складається з послідовності екранів:
+
+1. **Питання 1**  
+   Користувач обирає один із варіантів відповіді. Після вибору:
+   - обрана відповідь підсвічується;
+   - одразу видно, правильна вона чи ні.
+
+2. **Питання 2**  
+   Аналогічно до першого — один екран, одна відповідь, моментальний фідбек.
+
+3. **Форма з email**
+   - Поле вводу email.
+   - Валідація через **Formik + Yup**:
+     - обов’язкове поле;
+     - коректний формат email.
+   - Після успішного сабміту користувач переходить на фінальний екран.
+
+4. **Фінальний екран**
+   - Показується введений email.
+   - Список питань з обраними відповідями.
+   - Підрахунок:
+     - кількість **правильних** відповідей;
+     - кількість **неправильних** відповідей.
+   - Кнопка **Copy result** — копіює результат у буфер обміну (email + відповіді + статистика).
+   - Кнопка **Start again** — очищає стан і дозволяє пройти квіз заново.
+
+5. **Збереження стану**
+   - Поточний крок (`step`), відповіді та email зберігаються в `localStorage`.
+   - Якщо оновити сторінку:
+     - користувач залишається на **тому самому кроці** (питання 1, питання 2, форма email або результат);
+     - відповіді та email не зникають.
+   - При натисканні **Start again** дані в `localStorage` очищуються, і квіз починається заново.
+
+6. **Прогрес-бар**  
+   Над основною карткою відображається:
+   - крок: `Step X of 4`;
+   - кількість відповідей: `Questions: answered/total`;
+   - візуальний прогрес-бар з плавною анімацією.
+
+---
+
+## Використані технології
+
+- **Next.js 16** (App Router)
+- **React 19**
+- **MobX** + **mobx-react-lite** — для керування станом
+- **Formik** + **Yup** — валідація форми email
+- **Tailwind CSS v4** + кастомні CSS-змінні з токенами дизайну
+- **Jest** + **@testing-library** — для юніт-тестів
+- `localStorage` — для збереження стану клієнта між перезавантаженнями
+
+Зовнішні бібліотеки для анімацій **не використовуються** — застосована лише легка кастомна CSS-анімація (`fade-in-up`).
+
+---
+
+## Архітектура проєкту
+
+Проєкт побудований у стилі **feature-based** структури з окремими шарами:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+src
+|
++-- app               # application layer
+|   +-- routes        # конфігурація/хелпери маршрутизації (не Next router)
+|   +-- app.tsx       # головний React-компонент застосунку
+|   +-- provider.tsx  # глобальні провайдери (MobX, тощо)
+|   +-- router.tsx    # опис/мапа маршрутів (якщо потрібно)
+|   +-- layout.tsx    # Next RootLayout (SSR)
+|   +-- page.tsx      # головна сторінка (підключає Quiz Page)
+|
++-- assets            # спільні ассети (іконки, зображення)
++-- components        # shared UI-компоненти (Card, Header, Footer, тощо)
++-- config            # конфігурація, env-змінні
++-- features          # фічі (feature folders)
+|   |
+|   +-- quiz          # логіка міні-квіза
+|       +-- components  # екрани квіза (Question, EmailStep, ResultStep, Progress)
+|       +-- stores      # MobX-store (QuizStore)
+|       +-- types       # типи для квіза (питання, кроки тощо)
+|       +-- lib         # статичні дані (масив питань)
+|       +-- utils       # утиліти (наприклад, STORAGE_KEY)
+|
++-- hooks             # спільні React-хуки
++-- lib               # попередньо налаштовані бібліотеки
++-- stores            # глобальний стейт (RootStore, контекст для MobX)
++-- testing           # тест-утиліти, допоміжні функції для тестів
++-- types             # спільні TS-типи
++-- utils             # спільні допоміжні функції
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
